@@ -10,6 +10,7 @@ Many people use their phones to quickly take photos of their legal and medical d
 - Runs in any web browser.
 - Easy to use minimalist UI.
 - Works on mobile and desktop.
+- On mobile, use your finger to draw the boxes.
 - Automatically removes Exif metadata like camera info and location.
 - Open source, free, no ads, no signup.
 
