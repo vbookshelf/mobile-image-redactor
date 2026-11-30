@@ -1,2 +1,14 @@
-# mobile-image-redactor
-A mobile optimized tool to black out black out sensitive info in a document photo before you share it.
+# Mobile Image Redactor
+A mobile optimized tool to black out sensitive info in a document photo before you share it.
+
+Live app:<br>
+https://image-redactor.woza.work/
+
+Many people use their phones to quickly take photos of their legal and medical documents to share them with others or with AI services like ChatGPT. This app allows you to black out sensitive information (name, address etc.), directly on your phone, before you share a document photo.
+
+- Privacy first. Your photos do not leave your device.
+- Runs in any web browser.
+- Easy to use minimalist UI.
+- Works on mobile and desktop.
+- Automatically removes Exif metadata like camera info and location.
+- Open source, free, no ads, no signup.
