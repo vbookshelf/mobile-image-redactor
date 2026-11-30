@@ -16,6 +16,11 @@ Many people use their phones to quickly take photos of their legal and medical d
 
 <br>
 
+## Notes
+- This app was inspired by people who receive medical diagnoses that they don't understand. They have no option but to submit these diagnoses to ChatGPT to get a clear explanation.
+
+<br>
+
 ## Revision History
 
 Version 1.0<br>
