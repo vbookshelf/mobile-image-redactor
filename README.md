@@ -2,6 +2,7 @@
 A mobile optimized tool to black out sensitive info in a document photo before you share it.
 
 Live app:<br>
+<img src="images/image2.png" alt="QR Code" width="150"> <br>
 https://image-redactor.woza.work/
 
 Many people use their phones to quickly take photos of their legal and medical documents to share them with others or with AI services like ChatGPT. This web app allows you to black out sensitive information (name, address etc.), directly on your phone, before you share a photo of a document.
@@ -13,6 +14,11 @@ Many people use their phones to quickly take photos of their legal and medical d
 - On mobile, use your finger to draw the boxes.
 - Automatically removes Exif metadata like camera info and location.
 - Open source, free, no ads, no signup.
+
+<br>
+
+<img src="images/image1.jpg" alt="App screenshot" height="500">
+<p>Mobile UI - Draw boxes with your finger</p>
 
 <br>
 
