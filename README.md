@@ -8,7 +8,8 @@ https://image-redactor.woza.work/
 Many people use their phones to quickly take photos of their legal and medical documents to share them with others or with AI services like ChatGPT. This web app allows you to black out sensitive information (name, address etc.), directly on your phone, before you share a photo of a document.
 
 - Privacy first. Your photos do not leave your device.
-- Runs in any web browser.
+- All processing is done locally, in the browser.
+- No installation needed. Simply double-click the index.html file to launch from your desktop. The app will open in your browser. You can also use the online app.
 - Easy to use minimalist UI.
 - Works on mobile and desktop.
 - On mobile, use your finger to draw the boxes.
@@ -24,6 +25,7 @@ Many people use their phones to quickly take photos of their legal and medical d
 
 ## Notes
 - This app was inspired by people who receive medical diagnoses that they don't understand. They have no option but to submit the medical reports to ChatGPT to get a clear explanation.
+- Always do a visual double-check of the final exported file before sharing.
 
 <br>
 
