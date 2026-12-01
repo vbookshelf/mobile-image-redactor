@@ -31,7 +31,7 @@ Created for people who use their phones to quickly take photos of their legal an
 ## Notes
 - On mobile, turn "Draw Box" off to be able to move the document around. If "Draw Box" is on, moving your finger on the screen will draw a box.
 - Always do a visual double-check of the final exported file before sharing.
-- This app was inspired by people who receive medical diagnoses that they don't understand. They have no option but to submit the medical reports to ChatGPT to get a clear explanation.
+- This app was inspired by people who receive medical diagnoses they don't understand. They have no option but to submit the medical reports to ChatGPT to get a clear explanation.
 
 <br>
 
