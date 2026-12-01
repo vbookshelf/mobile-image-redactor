@@ -14,6 +14,7 @@ Created for people who use their phones to quickly take photos of their legal an
 - Easy to use minimalist UI.
 - On mobile, use your finger to draw the boxes.
 - Automatically removes metadata like camera info and location.
+- Changes the file name so that no personally identifiable info is leaked in the file name e.g. John-Smith-MRI-report.jpg is changed to redacted-48213.jpg
 
 
 <br>
