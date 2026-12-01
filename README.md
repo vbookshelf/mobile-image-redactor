@@ -9,12 +9,12 @@ Many people use their phones to quickly take photos of their legal and medical d
 
 - Privacy first. Your photos do not leave your device.
 - All processing is done locally, in the browser.
+- Mobile optimized, also works on desktop.
 - No installation needed. Simply double-click the index.html file to launch from your desktop. The app will open in your browser. You can also use the online app.
 - Easy to use minimalist UI.
-- Works on mobile and desktop.
 - On mobile, use your finger to draw the boxes.
-- Automatically removes Exif metadata like camera info and location.
-- Open source, free, no ads, no signup.
+- Automatically removes metadata like camera info and location.
+
 
 <br>
 
