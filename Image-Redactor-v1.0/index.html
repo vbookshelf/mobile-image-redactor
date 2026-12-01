@@ -1,0 +1,518 @@
+<!--
+# Offline Image Redactor
+# Companion to the Offline PDF Redactor
+# GitHub: https://github.com/vbookshelf/mobile-image-redactor
+# Version: 1.0
+# Single file, no dependencies, nothing is uploaded anywhere.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Image Redactor</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect x=%223%22 y=%224%22 width=%2218%22 height=%2216%22 rx=%222%22 fill=%22white%22 stroke=%22black%22 stroke-width=%221.5%22/><rect x=%226%22 y=%2210%22 width=%2212%22 height=%224%22 fill=%22black%22/></svg>">
+<style>
+  :root {
+    /* Transcriber palette: light content area */
+    --primary:#2563eb; --primary-hover:#1d4ed8; --bg:#f1f5f9; --panel:#ffffff;
+    --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --line-strong:#e2e8f0;
+    --good:#10b981; --bad:#ef4444; --accent:#2563eb;
+    --hover:#f8fafc; --active-bg:#f0f9ff; --dz-border:#64748b; --dz-hover:#f0f9ff;
+    --danger:#ef4444; --translate-bg:#f0f9ff;
+    /* Transcriber palette: dark sidebar */
+    --sb-bg:#1f2937; --sb-deep:#111827; --sb-border:#374151; --sb-input-border:#4b5563;
+    --sb-hover-border:#6b7280; --sb-text:#e5e7eb; --sb-text-dim:#d1d5db; --sb-label:#9ca3af;
+    --sb-link:#93c5fd; --sb-bad:#f87171;
+    color-scheme:light;
+  }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    margin:0; font-family:-apple-system,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); display:flex; flex-direction:column; min-height:100dvh;
+  }
+  input[type=file] { display:none; }
+  #shareRow { display:none !important; }
+
+  /* Default (light) buttons: used in the toolbar */
+  button {
+    font:inherit; font-size:14px; font-weight:500; padding:9px 14px; border-radius:4px; width:100%;
+    border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer;
+    transition:background-color .2s, border-color .2s;
+  }
+  button:hover { background:var(--hover); border-color:var(--primary); }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  button:disabled:hover { background:var(--panel); border-color:var(--line); }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  .layout { flex:1; display:flex; min-height:0; }
+
+  /* ---------- Dark sidebar ---------- */
+  .sidebar {
+    width:340px; flex-shrink:0; border-right:1px solid var(--sb-border); background:var(--sb-bg);
+    color:var(--sb-text-dim); box-shadow:4px 0 10px rgba(0,0,0,.2);
+    overflow-y:auto; padding:24px 20px 40px;
+  }
+  .sidebar button { background:var(--sb-border); border-color:var(--sb-input-border); color:var(--sb-text); }
+  .sidebar button:hover { background:var(--sb-input-border); border-color:var(--sb-hover-border); }
+  .sidebar button.primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+  .sidebar button.primary:hover { background:var(--primary-hover); border-color:var(--primary-hover); }
+  .sidebar button:disabled:hover { background:var(--sb-border); border-color:var(--sb-input-border); }
+  .sidebar button.primary:disabled:hover { background:var(--primary); border-color:var(--primary); }
+  .sidebar button:focus-visible, .sidebar input:focus-visible { outline-color:var(--sb-link); }
+
+  .sidebar-header { margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--sb-border); }
+  .sidebar-header h1 { font-size:18px; font-weight:700; margin:0; letter-spacing:-.01em; color:var(--sb-text); }
+  .sidebar-header p { margin:6px 0 0; font-size:14px; color:var(--sb-label); line-height:1.45; }
+  .github-link { margin-top:10px; }
+  .github-link a { font-size:14px; color:var(--sb-link); text-decoration:none; font-weight:500; }
+  .github-link a:hover { text-decoration:underline; }
+  .group { margin-bottom:14px; }
+  .group-label { font-size:12px; font-weight:700; color:var(--sb-label); margin-bottom:8px; text-transform:uppercase; }
+  #gSize > summary { list-style:none; cursor:default; pointer-events:none; }
+  #gSize > summary::-webkit-details-marker { display:none; }
+  .row { display:flex; gap:8px; }
+  .row button { flex:1; }
+
+  .quality-option {
+    display:flex; align-items:flex-start; gap:9px; border:1px solid var(--sb-border); border-radius:4px;
+    padding:9px 10px; margin-bottom:7px; cursor:pointer; color:var(--sb-text);
+  }
+  .quality-option:hover { border-color:var(--sb-hover-border); background:var(--sb-deep); }
+  .quality-option input { margin-top:2px; accent-color:var(--primary); flex-shrink:0; }
+  .quality-option:has(input:checked) { background:var(--sb-deep); border-color:var(--primary); }
+  .quality-option strong { display:block; font-size:13px; }
+  .quality-option span { display:block; font-size:12px; color:var(--sb-label); margin-top:1px; line-height:1.35; }
+
+  #status { font-size:12.5px; color:var(--sb-label); margin:4px 0 14px; line-height:1.4; min-height:18px; font-weight:600; }
+  #status.error { color:var(--sb-bad); font-weight:600; }
+  #verdict { display:none; margin-bottom:14px; padding:9px 11px; border-radius:4px; font-size:12.5px; font-weight:600; line-height:1.4; border:1px solid transparent; }
+  #verdict.pass { display:block; background:rgba(16,185,129,.12); color:var(--good); border-color:rgba(16,185,129,.5); }
+  #verdict.fail { display:block; background:rgba(239,68,68,.12); color:var(--sb-bad); border-color:rgba(239,68,68,.5); }
+
+  /* ---------- Canvas panel (light content area) ---------- */
+  .canvas-panel { flex:1; overflow:auto; padding:0 24px 80px; position:relative; background:var(--bg); }
+  .canvas-panel.drag-over::after {
+    content:''; position:absolute; inset:8px; border:2px dashed var(--primary); border-radius:8px;
+    background:rgba(37,99,235,.08); pointer-events:none;
+  }
+  #emptyState { height:100%; min-height:300px; display:flex; align-items:center; justify-content:center; }
+  #dropzone {
+    border:2px dashed var(--dz-border); border-radius:8px; padding:40px 48px; text-align:center;
+    background:var(--panel); cursor:pointer; max-width:380px; box-shadow:0 1px 3px rgba(0,0,0,.1);
+    transition:background-color .2s, border-color .2s;
+  }
+  #dropzone:hover { border-color:var(--primary); background:var(--dz-hover); }
+  .dz-title { font-size:15px; font-weight:700; color:var(--ink); }
+  .dz-sub { font-size:12.5px; color:var(--muted); margin-top:6px; line-height:1.4; }
+
+  #editor { display:none; }
+  .toolbar {
+    position:sticky; top:0; z-index:5; display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    max-width:none; margin:0 -24px 16px; padding:8px 24px; background:var(--panel);
+    border:0; border-bottom:1px solid var(--line); border-radius:0; box-shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+  .toolbar button { width:auto; padding:8px 12px; font-size:13px; }
+  .toolbar button { border-color:var(--muted); }
+  .toolbar button:hover { border-color:var(--primary); }
+  .toolbar button:disabled { opacity:1; }
+  .toolbar button:disabled:hover { border-color:var(--muted); }
+  .toolbar button.on { background:var(--active-bg); color:var(--primary); border-color:var(--primary); }
+  .toolbar .spacer { flex:1; }
+  #zoomLabel { font-size:12.5px; color:var(--muted); min-width:40px; text-align:center; font-variant-numeric:tabular-nums; }
+
+  .stage {
+    max-width:760px; margin:0 auto; overflow:auto;
+  }
+  #stack { position:relative; line-height:0; width:100%; box-shadow:0 1px 3px rgba(0,0,0,.1); background:#fff; }
+  #stack canvas { display:block; width:100%; height:auto; }
+  #overlay { position:absolute; top:0; left:0; height:100%; cursor:crosshair; touch-action:none; }
+  #overlay.pan { pointer-events:none; }
+
+  @media (max-width:860px) {
+    .layout { flex-direction:column; }
+    .canvas-panel { order:1; padding:0 12px 24px; min-height:60vh; }
+    .sidebar { order:2; width:100%; border-right:none; border-top:1px solid var(--sb-border); padding:18px 16px 0; padding-bottom:env(safe-area-inset-bottom,0px); box-shadow:none; }
+    .sidebar-header { display:none; }
+    .sidebar { display:flex; flex-direction:column; }
+    #gChoose { order:1; }
+    #gExport { order:2; }
+    #gSize { order:3; margin-bottom:0; }
+    #gSize > summary { display:flex; align-items:center; justify-content:space-between; cursor:pointer; pointer-events:auto;
+      margin-bottom:0; padding:9px 14px; border:1px solid var(--sb-input-border); border-radius:4px; font-size:14px; color:var(--sb-text); background:var(--sb-border); text-transform:none; }
+    #gSize > summary::after { content:'+'; font-size:16px; line-height:1; color:var(--sb-label); }
+    #gSize[open] > summary { margin-bottom:8px; }
+    #gSize[open] > summary::after { content:'\2212'; }
+    #shareRow { order:4; }
+    #status { order:5; }
+    #verdict { order:6; }
+    .toolbar { padding:6px; }
+
+    /* Larger text and touch targets on mobile */
+    button { font-size:17px; padding:13px 16px; }
+    .toolbar { flex-wrap:nowrap; gap:4px; margin:0 -12px 12px; padding:6px 12px; }
+    .toolbar .spacer { flex:1 1 0; min-width:0; }
+    .toolbar button { font-size:16px; padding:11px 10px; min-height:44px; white-space:nowrap; flex-shrink:0; }
+    #zoomOut, #zoomIn { min-width:42px; padding-left:0; padding-right:0; }
+    #zoomLabel { font-size:15px; min-width:44px; flex-shrink:0; }
+    .group-label, #gSize > summary { font-size:17px; }
+    #gSize > summary { padding:13px 16px; }
+    #gSize > summary::after { font-size:22px; }
+    .quality-option { padding:12px; gap:12px; }
+    .quality-option strong { font-size:17px; }
+    .quality-option span { font-size:15px; line-height:1.4; }
+    .quality-option input { width:22px; height:22px; margin-top:1px; }
+    #status { font-size:16px; line-height:1.45; }
+    #verdict { font-size:16px; padding:12px 14px; line-height:1.45; }
+    .dz-title { font-size:19px; }
+    .dz-sub { font-size:16px; }
+    #dropzone { padding:32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1>Image Redactor</h1>
+      <p>Black out sensitive info in a document photo before you share it.</p>
+	  <p>Draw boxes, then export. Camera and location data is deleted from the image.</p>
+      <div class="github-link">
+        <a href="https://github.com/vbookshelf/mobile-image-redactor" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*">
+
+    <div class="group" id="gChoose">
+      <button id="chooseBtn" type="button">Select image</button>
+    </div>
+
+    <details class="group" id="gSize" open hidden>
+      <summary class="group-label">Export size</summary>
+      <label class="quality-option">
+        <input type="radio" name="q" value="best" checked>
+        <span><strong>Original</strong><span>Largest file, sharpest text</span></span>
+      </label>
+      <label class="quality-option">
+        <input type="radio" name="q" value="balanced">
+        <span><strong>Balanced</strong><span>Sharp enough to read, moderate file size</span></span>
+      </label>
+      <label class="quality-option">
+        <input type="radio" name="q" value="small">
+        <span><strong>Small</strong><span>Smallest file, for upload limits</span></span>
+      </label>
+    </details>
+
+    <div class="group" id="gExport">
+      <button id="exportBtn" class="primary" type="button" disabled>Export redacted image</button>
+    </div>
+    <div class="group" id="shareRow" style="display:none">
+      <button id="shareBtn" type="button">Share</button>
+    </div>
+
+    <div id="status"></div>
+    <div id="verdict"></div>
+  </div>
+
+  <div class="canvas-panel" id="panel">
+    <div id="emptyState">
+      <div id="dropzone" tabindex="0" role="button">
+        <div class="dz-title">Select or drag & drop an image</div>
+        <div class="dz-sub">JPG, PNG or WebP</div>
+		<div class="dz-sub">Your image does not leave this device.</div>
+      </div>
+    </div>
+
+    <div id="editor">
+      <div class="toolbar">
+        <button id="drawBtn" class="on" type="button" aria-pressed="true">Draw Box: On</button>
+        <span class="spacer"></span>
+        <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+        <span id="zoomLabel">100%</span>
+        <button id="zoomIn" type="button" aria-label="Zoom in">+</button>
+        <span class="spacer"></span>
+        <button id="undoBtn" type="button" disabled>Undo</button>
+      </div>
+      <div class="stage">
+        <div id="stack">
+          <canvas id="view"></canvas>
+          <canvas id="overlay"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fileInput = $('fileInput'), panel = $('panel'), dropzone = $('dropzone');
+const view = $('view'), overlay = $('overlay'), stack = $('stack');
+const vctx = view.getContext('2d'), octx = overlay.getContext('2d');
+const exportBtn = $('exportBtn'), undoBtn = $('undoBtn');
+const shareBtn = $('shareBtn'), statusEl = $('status'), verdictEl = $('verdict');
+
+const PRESETS = {
+  best:     { max: 99999, q: 0.92 },
+  balanced: { max: 2400,  q: 0.85 },
+  small:    { max: 1600,  q: 0.75 }
+};
+const MAX_PIXELS = 16e6;     // safe canvas limit on phones
+const PREVIEW_MAX = 1800;    // on-screen working size
+const ZOOMS = [1, 1.5, 2, 3, 4];
+const IS_TOUCH = window.matchMedia('(pointer: coarse)').matches;   // phones and tablets
+
+let src = null;              // { bmp, w, h, name }
+let boxes = [];              // normalized 0..1: { x, y, w, h }
+let drag = null, zoomIdx = 0, lastFile = null;
+
+function setStatus(msg, err) { statusEl.textContent = msg; statusEl.classList.toggle('error', !!err); }
+function clearVerdict() { verdictEl.className = ''; verdictEl.textContent = ''; shareRow.style.display = 'none'; }
+const shareRow = $('shareRow');
+
+// ---------- Loading ----------
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+$('chooseBtn').addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); fileInput.value = ''; });
+
+['dragenter', 'dragover'].forEach(t => panel.addEventListener(t, e => { e.preventDefault(); panel.classList.add('drag-over'); }));
+['dragleave', 'drop'].forEach(t => panel.addEventListener(t, e => { e.preventDefault(); panel.classList.remove('drag-over'); }));
+panel.addEventListener('drop', e => { const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f); });
+window.addEventListener('paste', e => {
+  const items = e.clipboardData ? Array.from(e.clipboardData.items) : [];
+  const it = items.find(i => i.type.startsWith('image/'));
+  if (it) loadFile(it.getAsFile());
+});
+
+async function loadFile(file) {
+  if (!file.type.startsWith('image/')) { setStatus('That does not look like an image. Choose a JPG, PNG or WebP file.', true); return; }
+  setStatus('Loading image...');
+  clearVerdict();
+  let bmp;
+  try {
+    // 'from-image' applies the phone's rotation flag so the photo is upright.
+    bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch (e1) {
+    try { bmp = await viaImgElement(file); }
+    catch (e2) { setStatus('This browser cannot open that image. HEIC photos are not supported everywhere: try JPG or PNG.', true); return; }
+  }
+  src = { bmp, w: bmp.width, h: bmp.height, name: (file.name || 'image').replace(/\.[^.]+$/, '') };
+  boxes = []; drag = null; zoomIdx = 0; lastFile = null;
+  $('emptyState').style.display = 'none';
+  $('editor').style.display = 'block';
+  setDraw(!IS_TOUCH);   // off by default on phones and tablets, on for desktop
+  renderPreview();
+  applyZoom();
+  exportBtn.disabled = false;
+  updateButtons();
+  setStatus('');
+}
+
+function viaImgElement(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res({ width: img.naturalWidth, height: img.naturalHeight, close() {}, _img: img }); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); };
+    img.src = url;
+  });
+}
+const drawable = b => b._img || b;
+
+function renderPreview() {
+  const s = Math.min(1, PREVIEW_MAX / Math.max(src.w, src.h));
+  const W = Math.round(src.w * s), H = Math.round(src.h * s);
+  view.width = overlay.width = W; view.height = overlay.height = H;
+  vctx.drawImage(drawable(src.bmp), 0, 0, W, H);
+  drawOverlay();
+}
+
+// ---------- Drawing boxes ----------
+function drawOverlay() {
+  const W = overlay.width, H = overlay.height;
+  octx.clearRect(0, 0, W, H);
+  octx.fillStyle = '#000';
+  for (const b of boxes) {
+    octx.fillRect(b.x * W, b.y * H, b.w * W, b.h * H);
+  }
+  if (drag && drag.moved) {
+    const r = dragRect();
+    octx.fillStyle = 'rgba(239,68,68,.35)';
+    octx.strokeStyle = 'rgba(239,68,68,.95)';
+    octx.fillRect(r.x * W, r.y * H, r.w * W, r.h * H);
+    octx.strokeRect(r.x * W, r.y * H, r.w * W, r.h * H);
+  }
+}
+function pos(e) {
+  const r = overlay.getBoundingClientRect();
+  return {
+    x: Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1),
+    y: Math.min(Math.max((e.clientY - r.top) / r.height, 0), 1)
+  };
+}
+function dragRect() {
+  return { x: Math.min(drag.sx, drag.x), y: Math.min(drag.sy, drag.y), w: Math.abs(drag.x - drag.sx), h: Math.abs(drag.y - drag.sy) };
+}
+overlay.addEventListener('pointerdown', e => {
+  if (!src) return;
+  overlay.setPointerCapture(e.pointerId);
+  const p = pos(e);
+  drag = { sx: p.x, sy: p.y, x: p.x, y: p.y, px: e.clientX, py: e.clientY, moved: false };
+});
+overlay.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = pos(e);
+  drag.x = p.x; drag.y = p.y;
+  if (Math.hypot(e.clientX - drag.px, e.clientY - drag.py) > 6) drag.moved = true;
+  drawOverlay();
+});
+overlay.addEventListener('pointerup', e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (!d.moved) {
+    // A tap: remove the topmost box under the finger, if any.
+    for (let i = boxes.length - 1; i >= 0; i--) {
+      const b = boxes[i];
+      if (d.sx >= b.x && d.sx <= b.x + b.w && d.sy >= b.y && d.sy <= b.y + b.h) { boxes.splice(i, 1); break; }
+    }
+  } else {
+    drag = d; const r = dragRect(); drag = null;
+    if (r.w > 0.004 && r.h > 0.004) boxes.push(r);
+  }
+  drawOverlay(); updateButtons(); clearVerdict();
+});
+overlay.addEventListener('pointercancel', () => { drag = null; drawOverlay(); });
+
+function updateButtons() { undoBtn.disabled = boxes.length === 0; }
+undoBtn.addEventListener('click', () => { boxes.pop(); drawOverlay(); updateButtons(); clearVerdict(); });
+
+// ---------- Mode + zoom ----------
+let drawOn = true;
+function setDraw(on) {
+  drawOn = on;
+  drag = null;
+  overlay.classList.toggle('pan', !on);   // Off: touches pass through so the image can scroll
+  const b = $('drawBtn');
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.textContent = 'Draw Box: ' + (on ? 'On' : 'Off');
+  drawOverlay();
+}
+$('drawBtn').addEventListener('click', () => setDraw(!drawOn));
+function applyZoom() {
+  stack.style.width = (ZOOMS[zoomIdx] * 100) + '%';
+  $('zoomLabel').textContent = Math.round(ZOOMS[zoomIdx] * 100) + '%';
+  $('zoomOut').disabled = zoomIdx === 0;
+  $('zoomIn').disabled = zoomIdx === ZOOMS.length - 1;
+}
+$('zoomIn').addEventListener('click', () => { if (zoomIdx < ZOOMS.length - 1) { zoomIdx++; applyZoom(); } });
+$('zoomOut').addEventListener('click', () => { if (zoomIdx > 0) { zoomIdx--; applyZoom(); } });
+
+// ---------- Export ----------
+function toBlob(canvas, q) { return new Promise(r => canvas.toBlob(r, 'image/jpeg', q)); }
+
+exportBtn.addEventListener('click', async () => {
+  if (!src) return;
+  exportBtn.disabled = true; clearVerdict();
+  try {
+    setStatus('Exporting...');
+    const sel = document.querySelector('input[name="q"]:checked');
+    const preset = PRESETS[sel ? sel.value : 'best'];
+    const scale = Math.min(1, preset.max / Math.max(src.w, src.h), Math.sqrt(MAX_PIXELS / (src.w * src.h)));
+    const W = Math.round(src.w * scale), H = Math.round(src.h * scale);
+
+    // Rebuild the image from raw pixels, then fill the boxes on the full-size copy.
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    x.drawImage(drawable(src.bmp), 0, 0, W, H);
+    x.fillStyle = '#000';
+    const px = [];
+    for (const b of boxes) {
+      const l = Math.max(0, Math.floor(b.x * W)), t = Math.max(0, Math.floor(b.y * H));
+      const r = Math.min(W, Math.ceil((b.x + b.w) * W)), bt = Math.min(H, Math.ceil((b.y + b.h) * H));
+      x.fillRect(l, t, r - l, bt - t);
+      px.push({ l, t, w: r - l, h: bt - t });
+    }
+    const blob = await toBlob(c, preset.q);
+    if (!blob) throw new Error('The browser could not create the image.');
+
+    setStatus('Checking the exported file...');
+    const result = await verify(blob, px);
+
+    const name = 'redacted-' + src.name + '.jpg';
+    lastFile = new File([blob], name, { type: 'image/jpeg' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    const mb = (blob.size / 1048576).toFixed(2) + ' MB';
+    if (result.bad === 0 && !result.exif) {
+      verdictEl.className = 'pass';
+      verdictEl.textContent = boxes.length === 0
+        ? 'Exported with no boxes. Metadata is removed, but nothing is blacked out.'
+        : 'Pass: ' + boxes.length + ' box' + (boxes.length > 1 ? 'es are' : ' is') + ' solid black. No camera or location data remains.';
+    } else {
+      verdictEl.className = 'fail';
+      verdictEl.textContent = 'Fail: ' + (result.bad ? result.bad + ' box area(s) are not fully black. ' : '') +
+        (result.exif ? 'Metadata was found in the file. ' : '') + 'Do not share this file.';
+    }
+    setStatus('');
+    if (navigator.canShare && navigator.canShare({ files: [lastFile] })) shareRow.style.display = 'block';
+  } catch (err) {
+    setStatus('Export failed: ' + err.message, true);
+    console.error(err);
+  }
+  exportBtn.disabled = false;
+});
+
+// Re-open the exported file and confirm every box is black and no EXIF block exists.
+async function verify(blob, areas) {
+  const head = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+  const exif = head[2] === 0xFF && head[3] === 0xE1;   // APP1 segment = EXIF
+  const bmp = await createImageBitmap(blob);
+  const c = document.createElement('canvas');
+  c.width = bmp.width; c.height = bmp.height;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(bmp, 0, 0);
+  let bad = 0;
+  for (const a of areas) {
+    const inset = (a.w > 8 && a.h > 8) ? 2 : 0;       // skip edge pixels softened by JPEG
+    const w = a.w - inset * 2, h = a.h - inset * 2;
+    if (w <= 0 || h <= 0) continue;
+    const d = x.getImageData(a.l + inset, a.t + inset, w, h).data;
+    let max = 0;
+    for (let i = 0; i < d.length; i += 4) { if (d[i] > max) max = d[i]; if (d[i + 1] > max) max = d[i + 1]; if (d[i + 2] > max) max = d[i + 2]; }
+    if (max > 24) bad++;
+  }
+  return { bad, exif };
+}
+
+shareBtn.addEventListener('click', async () => {
+  if (!lastFile) return;
+  try { await navigator.share({ files: [lastFile] }); }
+  catch (e) { if (e.name !== 'AbortError') setStatus('Sharing failed: ' + e.message, true); }
+});
+
+window.addEventListener('error', e => setStatus('Script error: ' + e.message, true));
+
+// Export size: collapsed by default on mobile, always open on desktop
+{
+  const sizeBox = document.getElementById('gSize');
+  const mq = window.matchMedia('(max-width:860px)');
+  const sync = () => { sizeBox.open = !mq.matches; };
+  sync();
+  mq.addEventListener('change', sync);
+}
+</script>
+
+</body>
+</html>
