@@ -5,7 +5,7 @@ Live app:<br>
 <img src="images/image2.png" alt="QR Code" width="150"> <br>
 https://image-redactor.woza.work/
 
-Created for people who use their phones to quickly take photos of their legal and medical documents to share them with others or with AI services like ChatGPT. This web app allows you to black out sensitive information (name, address etc.), directly on your phone, before you share a photo of a document.
+Created for people who use their phones to quickly take photos of their legal and medical documents to share them with family or with AI services like ChatGPT. This web app allows you to black out sensitive information (name, address etc.), directly on your phone, before you share a photo of a document.
 
 - Privacy first. Your photos do not leave your device.
 - All processing is done locally, in the browser.
