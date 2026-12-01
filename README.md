@@ -39,7 +39,7 @@ Created for people who use their phones to quickly take photos of their legal an
 ## Revision History
 
 Version 1.0<br>
-3-Dec-2026<br>
+1-Dec-2026<br>
 First release.
 
 <br>
